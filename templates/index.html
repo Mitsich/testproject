@@ -1,0 +1,142 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Архив документов | И ТАК ДАЛЕЕ</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header class="metro-hero">
+      <div class="hero-main tile blue">
+        <p class="eyebrow">Система документооборота</p>
+        <h1>Электронный архив документов</h1>
+        <div class="service-banner">
+          <span class="service-top">СЛУЖБА</span>
+          <span class="service-title">И ТАК ДАЛЕЕ</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <article class="tile cyan">
+          <span class="stat-value">{{ docs|length }}</span>
+          <span class="stat-label">Документов в выдаче</span>
+        </article>
+        <article class="tile orange">
+          <span class="stat-value">{{ categories|length }}</span>
+          <span class="stat-label">Категорий</span>
+        </article>
+        <article class="tile green">
+          <span class="stat-value">{{ departments|length }}</span>
+          <span class="stat-label">Отделов</span>
+        </article>
+      </div>
+    </header>
+
+    <section class="panel metro-panel">
+      <h2>Загрузка документа</h2>
+      <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" class="upload-grid">
+        <label>Название документа
+          <input type="text" name="title" required>
+        </label>
+
+        <label>Отдел
+          <input type="text" name="department" placeholder="Напр. Бухгалтерия" required>
+        </label>
+
+        <label>Категория
+          <input type="text" name="category" placeholder="Договор, Отчет, Приказ" required>
+        </label>
+
+        <label>Теги
+          <input type="text" name="tags" placeholder="год, проект, контрагент">
+        </label>
+
+        <label class="file-input">Файл
+          <input type="file" name="file" required>
+        </label>
+
+        <button type="submit">Сохранить документ</button>
+      </form>
+    </section>
+
+    <section class="panel metro-panel">
+      <h2>Поиск по архиву</h2>
+      <form method="get" action="{{ url_for('index') }}" class="search-grid">
+        <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию, тегам, файлу">
+
+        <select name="category">
+          <option value="">Все категории</option>
+          {% for c in categories %}
+            <option value="{{ c.category }}" {% if c.category == category %}selected{% endif %}>{{ c.category }}</option>
+          {% endfor %}
+        </select>
+
+        <select name="department">
+          <option value="">Все отделы</option>
+          {% for d in departments %}
+            <option value="{{ d.department }}" {% if d.department == department %}selected{% endif %}>{{ d.department }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit">Найти</button>
+      </form>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <section class="alerts metro-alerts">
+          {% for cat, msg in messages %}
+            <div class="alert {{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </section>
+      {% endif %}
+    {% endwith %}
+
+    <section class="panel metro-panel">
+      <h2>Документы</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Название</th>
+              <th>Отдел</th>
+              <th>Категория</th>
+              <th>Теги</th>
+              <th>Файл</th>
+              <th>Размер</th>
+              <th>Дата</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% if docs %}
+            {% for d in docs %}
+              <tr>
+                <td>{{ d.id }}</td>
+                <td>{{ d.title }}</td>
+                <td>{{ d.department }}</td>
+                <td>{{ d.category }}</td>
+                <td>{{ d.tags }}</td>
+                <td>{{ d.original_filename }}</td>
+                <td>{{ (d.file_size / 1024) | round(1) }} KB</td>
+                <td>{{ d.uploaded_at }}</td>
+                <td class="actions">
+                  <a class="btn-link" href="{{ url_for('download', doc_id=d.id) }}">Скачать</a>
+                  <form action="{{ url_for('delete', doc_id=d.id) }}" method="post" onsubmit="return confirm('Удалить документ?');">
+                    <button type="submit" class="danger">Удалить</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="9" class="empty">Документы не найдены.</td></tr>
+          {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

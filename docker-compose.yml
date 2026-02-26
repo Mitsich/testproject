@@ -1,0 +1,19 @@
+services:
+  archive:
+    build: .
+    container_name: itakdalee-archive
+    ports:
+      - "5000:5000"
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 5000
+      FLASK_DEBUG: "0"
+      SECRET_KEY: change-me-in-production
+      UPLOAD_DIR: /app/data/uploads
+      DB_PATH: /app/data/documents.db
+    volumes:
+      - archive_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  archive_data:
